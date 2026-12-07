@@ -8,7 +8,7 @@ Skills use the open [Agent Skills](https://agentskills.io/) format, so [Claude C
 
 
 - **`skills/NAME/`:** one skill each; its `SKILL.md` says what it does and when it runs. Linked into `~/.claude/skills` and `~/.agents/skills`.
-- **`hooks/NAME.sh`:** a Claude Code hook, linked into `~/.claude/hooks`. `hooks/NAME.json` holds the entry `link.sh` adds to `~/.claude/settings.json`. `commit-concision` pauses Claude's first attempt at each commit that changes non-data files, so Claude can tighten the commit's prose; it covers only Claude Code's commits, not Codex's or yours.
+- **`hooks/NAME.sh`:** a Claude Code hook, linked into `~/.claude/hooks`. `hooks/NAME.json` holds the entry `link.sh` adds to `~/.claude/settings.json`. `commit-concision` pauses Claude's first attempt at each commit that changes non-data files, so Claude can tighten the commit's prose (in skill files and agent instructions, only suggest cuts); it covers only Claude Code's commits, not Codex's or yours.
 - **`global/AGENTS.md`, named `instructions`:** global instructions, linked as both `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`.
 
 ## Install

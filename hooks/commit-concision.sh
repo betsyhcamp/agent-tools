@@ -53,6 +53,6 @@ changes_text() {
 stages_too || changes_text || exit 0
 printf '%s\n' "$head" >"$marker" 2>/dev/null || exit 0
 cat >&2 <<'EOF'
-Commit paused once by the commit-concision hook. Make the prose this commit adds or changes as concise as possible while keeping it clear, following any writing rules in your instructions. Prose includes comments, docstrings, strings people read, and docs. Leave unchanged any wording the user wrote or approved word for word. Then restage any edits and rerun the commit; it will go through, even if you changed nothing.
+Commit paused once by the commit-concision hook. Make the prose this commit adds or changes as concise as possible while keeping it clear, following any writing rules in your instructions. Prose includes comments, docstrings, strings people read, and docs. Leave unchanged any wording the user wrote or approved word for word. Don't edit skill files or agent instructions (a SKILL.md and the files in its folder, AGENTS.md, CLAUDE.md), since their wording is tested behavior; list any cuts you'd suggest for them in the chat instead. Then restage any edits and rerun the commit; it will go through, even if you changed nothing.
 EOF
 exit 2
