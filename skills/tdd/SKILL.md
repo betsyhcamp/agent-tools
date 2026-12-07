@@ -55,28 +55,27 @@ Either way:
 
 ## 5. Freeze the tests
 
-Stage the whole test directory, fixtures and helpers included, and save it as a patch; a changed fixture can make a test pass as surely as a changed test. TEST_DIR is the test directory (usually `tests`) and N is the phase number:
+Stage the whole test directory, fixtures and helpers included, and record its tree hash; a changed fixture can make a test pass as surely as a changed test. TEST_DIR is the test directory, usually `tests`:
 
 ```bash
-git add $TEST_DIR
-mkdir -p "$(git rev-parse --git-dir)/tdd"
-git diff --cached -- $TEST_DIR > "$(git rev-parse --git-dir)/tdd/phase-N.patch"
+git add $TEST_DIR && git write-tree --prefix=$TEST_DIR/
 ```
 
-From here the frozen tests don't change. If one looks wrong, change it only when you can quote the spec text that shows it's wrong; then save the patch again, and put the old and new test and the quote in the report.
+Print the hash in the chat: it is the frozen state. Git stores the tree itself, so write no file under `.git/`, where Claude Code may ask permission.
+
+From here the frozen tests don't change. If one looks wrong, change it only when you can quote the spec text that shows it's wrong; then record the hash again, and put the old and new test and the quote in the report.
 
 ## 6. Implement and check
 
 1. Write the code until the planned tests pass. Never special-case inputs, loosen an assertion, or skip or xfail a test to get there.
-2. Apply each mutation in turn, the spec's and any your plan added; confirm a test catches it, and restore the code.
-3. Confirm the frozen tests are unchanged. No output means unchanged:
+2. Apply each mutation in turn: the spec's, any your plan added, and one for each guard or branch your diff adds or changes that none of those covers (skip it, invert it, or limit it to the cases it handled before). Confirm a test catches each, and restore the code. Note any that survive.
+3. Confirm the frozen tests are unchanged: this must print the frozen hash. If it doesn't, `git diff FROZEN NEW` shows what changed.
 
    ```bash
-   git add $TEST_DIR
-   git diff --cached -- $TEST_DIR | diff - "$(git rev-parse --git-dir)/tdd/phase-N.patch"
+   git add $TEST_DIR && git write-tree --prefix=$TEST_DIR/
    ```
 
-4. Only now add tests the code made you think of. The report lists them as written after the code.
+4. Only now add tests the code made you think of, including one for each surviving mutation; apply that mutation again to confirm the new test catches it. The report lists these tests as written after the code.
 5. Run the rest of the spec's per-phase checks. If the spec lists none, run the repo's test command and linters.
 
 Don't run tests that reach cloud services or need credentials. Write them, and say they still need a run.
@@ -87,5 +86,5 @@ Commit as the spec's rules say, leaving the suite green. Then give the report in
 
 - the test plan, and for each test whether it came from the spec, was added, was defined here, or was assumed (with the reason);
 - the failing run from before the code;
-- the freeze-check result, and any frozen test changed, with its spec quote;
+- the frozen hash and the check's result, and any frozen test changed, with its spec quote;
 - any tests written after the code.
