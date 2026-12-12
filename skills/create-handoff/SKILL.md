@@ -2,7 +2,6 @@
 name: create-handoff
 description: Writes a handoff for a fresh agent session, preserving what this session learned that the repo doesn't record (decisions and rationale, discoveries, dead ends, open questions), tailored to an optional objective. Use when asked to create a handoff for another agent session.
 argument-hint: "[objective for the next session]"
-disable-model-invocation: true
 ---
 
 # Create handoff
