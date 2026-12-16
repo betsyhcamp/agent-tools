@@ -1,6 +1,6 @@
 # Commits
 
-- Write every commit message as a single line, with no body or trailers.
+- Write every commit message as a single line starting with `feat:`, `fix:`, `refac:`, `test:`, `docs:` or `chore:`, with no body or trailers.
 - Never credit an AI assistant in commits or pull requests: no Co-Authored-By or "Generated with" lines.
 - In commit messages and PR titles and descriptions, describe changes in plain English. Never use internal labels such as "Part 4" or "Step 4", or placeholders such as `$1`.
 
