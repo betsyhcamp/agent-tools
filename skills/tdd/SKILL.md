@@ -1,90 +1,98 @@
 ---
 name: tdd
-description: Use when implementing a phase of a phased spec (a numbered phase with Purpose, Files, and usually Tests and Mutations), whether the user types /tdd or asks to implement Phase N. Not for review fixes or work without a spec.
-argument-hint: "SPEC_PATH PHASE"
+description: Use when implementing a phase of a phased spec, whether the user types /tdd or asks to implement Phase N, or for a small feature or bug fix without a spec. Not for review fixes.
+argument-hint: "SPEC_PATH PHASE, or a small change"
 ---
 
 # Test-first implementation of one spec phase
 
-Arguments: $ARGUMENTS (the spec path and the phase number).
+`$ARGUMENTS` gives the spec path and phase number, or describes a small change.
 
-The point: the tests come from the spec before the code exists, so they check what the spec says, not what the code happens to do.
+Decide what correct behavior looks like before writing code. Build one behavior at a time. Keep the smallest suite that demonstrates the required behavior and catches consequential mistakes.
 
-The spec's own rules still apply: its standing rules for every commit, its per-phase checks and its commit form. Where they are more specific than this skill, they win. This skill adds only the order of work and the checks below. Run the phase to the end without stopping for approval.
+Follow the repo's and spec's more specific rules, including commit authorization. Don't stop for approval, even after planning. Stop only for an unresolved error, a design fork or a spec defect. Never edit the spec yourself.
+
+**Small change without a spec:** treat the request as the spec. Follow steps 3 to 6, but state the plan in the chat and skip the test plan file and hashes. Report anything from step 7 in the chat too. If the change needs a design decision or grows past a few behaviors, stop and suggest writing a spec.
 
 ## 1. Read
 
-- The spec's standing rules and its per-phase checks.
-- The phase: its purpose, files, tests and mutations, and any decisions or sections it cites.
-- The files the phase names, and the existing tests next to them.
-- The test command: the one the spec names, or else the repo's own (pyproject.toml, Taskfile, README, CI config). Never assume a default.
+- The spec's standing rules, the phase, and the decisions and sections it cites.
+- The repo's testing and verification rules.
+- The files the phase names and the existing tests that exercise them.
+- The focused and full-suite test commands, from the spec or repo. Never assume a default.
 
 ## 2. Classify the phase
 
-| Phase | Do |
-|---|---|
-| Adds or changes behavior (feat, fix) | Steps 3 to 7 |
-| Changes no behavior (tests for existing code, refactor) | Run the suite before and after. Edit existing tests only for the mechanical changes the phase describes (renamed calls, moved imports), and list each edit. Plan new tests as in step 3; they pin current behavior, so they pass at once, and a mutation shows each can fail. Then step 7. |
-| No code (a stop or handoff) | Do the phase's own steps. This skill adds nothing. |
+A phase can be more than one of these. Run the suite before changing anything.
 
-## 3. The test plan, before any code
+- **New or changed behavior:** follow steps 3 to 7.
+- **Removed behavior:** delete the tests that cover only what was removed, and list them. Keep any part of a test that covers something that stays. Every other test must still pass unchanged. Then steps 6 and 7.
+- **Refactor:** limit edits to existing tests to mechanical changes the phase requires, and list each. Add tests only where the affected behavior isn't covered. Then steps 6 and 7.
+- **Tests of existing behavior:** plan as in step 3. New tests should pass immediately. Show with a mutation that each can fail. Then steps 6 and 7.
+- **No code:** follow the phase's own instructions.
 
-**If the phase lists its tests,** that list is the plan. Map each item to one test. If the phase's purpose or files imply behavior the list doesn't cover, add tests for the gaps and mark them "added".
+## 3. Plan before implementation
 
-**If the phase lists no tests,** define the plan from the phase's purpose, the files it changes and the spec sections it relies on:
+Test at the public boundaries the spec names. Where it names none, use the narrowest one that exposes the failure. Exercise the whole path when the interaction between components matters.
 
-- One line per test: the behavior, the input, the expected outcome, and where that outcome comes from (a spec section, or a hand computation shown in one line).
-- For each guard or refusal: a test that it refuses the bad case, and one that the valid case passes.
-- When the behavior spans more than one function: at least one test through the public entry point, end to end.
-- One mutation for each guard or branch the phase adds (skip it, invert it, hardcode the value), each naming the test meant to catch it.
+For each promised behavior and consequential failure, identify the input, the expected outcome and its source, the mistake it would expose, and any existing coverage.
 
-Either way:
+- **Derive expectations independently,** from the spec, a worked example, a hand calculation or a trusted result, never from the new code. A comparison that shares the suspected mistake can't detect it.
+- **Assert the right answer, not just a different one.** When several settings affect a result, choose inputs that show when any one is ignored.
+- **Choose revealing inputs.** Use unequal values, nondefault settings and a fault among valid items. Prefer real components and states a caller can produce. Check stand-ins against the behavior they represent.
+- **Test observable behavior:** results, errors and external effects. Skip private helpers and what the language or a dependency already guarantees.
+- **Make each test earn its place.** Name the distinct mistake that existing tests miss. If another case catches it, reuse or strengthen that one. Put cases with the same setup in one table.
+- **Resolve uncertainty.** For an incidental detail the spec leaves open, take the best-supported reading and mark it assumed. If the choice changes the contract, stop.
 
-- **Expected values come from the spec or a hand computation, never from running new or changed code.** No test computes its expected value with the code under test.
-- **Assert executed behavior, not the arguments passed.** Test through the public interface where there is one.
-- **Decide what the spec leaves open.** If it doesn't settle an expected outcome, take the reading it best supports, mark the test "assumed" with the reason, and go on. The code doesn't exist yet, so the choice can't be fitted to it.
-- Print the plan in the chat before writing any test.
+Before writing tests, save this as the phase's test plan in the repo's scratch folder, such as `scratchpad/<topic>/phase_3_test_plan.md`. If there is no scratch folder, create `scratchpad/` with a `.gitignore` containing `*`. Never overwrite an expected result. If one is wrong, add the correction and the reason below it. Add new cases as you find them.
 
-## 4. Write the tests and see them fail
+## 4. Write and freeze one behavior's test
 
-- Write the planned tests.
-- If the code they call doesn't exist yet, add minimal stubs (the signatures, raising `NotImplementedError`) so the tests are collected. Stubs belong to the implementation.
-- Run the planned tests. Each must fail because the behavior is missing, not because of a collection error, an import error or a typo.
-- A planned test that passes now is either guarding behavior that already holds (say so) or broken (fix it now).
-- Keep the failing run's summary for the report.
+Take the next uncovered behavior. A new table row can be one cycle.
 
-## 5. Freeze the tests
+Write the smallest test that demonstrates it. Run it and confirm it fails for the intended reason, not a typo, a broken fixture or a collection error. If needed for collection, add minimal stubs raising `NotImplementedError`. If the test already passes because the behavior holds, show with a mutation that it detects the loss.
 
-Stage the whole test directory, fixtures and helpers included, and record its tree hash; a changed fixture can make a test pass as surely as a changed test. TEST_DIR is the test directory, usually `tests`:
+Then freeze the tests, fixtures and helpers included. Stage only this phase's test changes. With `TEST_DIR` set to the test directory, record the tree hash in the test plan:
 
 ```bash
-git add $TEST_DIR && git write-tree --prefix=$TEST_DIR/
+git write-tree --prefix="$TEST_DIR/"
 ```
 
-Print the hash in the chat: it is the frozen state. Git stores the tree itself, so write no file under `.git/`, where Claude Code may ask permission.
+Before accepting each new hash, inspect `git diff PREVIOUS NEW`. The phase's starting hash is `git rev-parse "HEAD:$TEST_DIR"`. Preserve earlier cases and their strength, including the inputs, fixtures and helpers they rely on. Check that earlier tests are still collected. Stronger assertions and new rows are fine.
 
-From here the frozen tests don't change. If one looks wrong, change it only when you can quote the spec text that shows it's wrong; then record the hash again, and put the old and new test and the quote in the report.
+Correct a planned or frozen expectation only with a spec quotation or independent evidence of an error in its derivation. Record the old and new expectations and the evidence in the test plan.
 
-## 6. Implement and check
+## 5. Implement one behavior
 
-1. Write the code until the planned tests pass. Never special-case inputs, loosen an assertion, or skip or xfail a test to get there.
-2. Apply each mutation in turn: the spec's, any your plan added, and one for each guard or branch your diff adds or changes that none of those covers (skip it, invert it, or limit it to the cases it handled before). Confirm a test catches each, and restore the code. Note any that survive.
-3. Confirm the frozen tests are unchanged: this must print the frozen hash. If it doesn't, `git diff FROZEN NEW` shows what changed.
+Write the simplest code that passes the test and preserves earlier behavior. Never special-case test inputs, weaken assertions, skip tests or mark them xfail to get there.
 
-   ```bash
-   git add $TEST_DIR && git write-tree --prefix=$TEST_DIR/
-   ```
+Run the new and affected tests. Refactor while green, rerunning after each change.
 
-4. Only now add tests the code made you think of, including one for each surviving mutation; apply that mutation again to confirm the new test catches it. The report lists these tests as written after the code.
-5. Run the rest of the spec's per-phase checks. If the spec lists none, run the repo's test command and linters.
+Restage the phase's test changes and confirm the hash hasn't changed. Resolve any difference before returning to step 4.
 
-Don't run tests that reach cloud services or need credentials. Write them, and say they still need a run.
+## 6. Verify the phase
 
-## 7. Report and commit
+Read the diff. Remove unrequested options, parameters, guards and abstractions. Check for consequential failures the test plan missed.
 
-Commit as the spec's rules say, leaving the suite green. Then give the report in the chat. Besides what the spec asks for, it gives:
+Apply the repo's mutation rules. If it has none, mutate materially different ways the code could silently give a wrong result, cause harm or fail after expensive work: partial processing, wrong selections, ignored settings, missing effects.
 
-- the test plan, and for each test whether it came from the spec, was added, was defined here, or was assumed (with the reason);
-- the failing run from before the code;
-- the frozen hash and the check's result, and any frozen test changed, with its spec quote;
-- any tests written after the code.
+Run each mutation separately against relevant passing tests. Confirm that it changes a result, then identify the assertion that fails and why. Collection errors, timeouts and unrelated failures are inconclusive. Restore the code after each run.
+
+If a mutation survives and breaks a promised behavior or risks a consequential failure, strengthen the smallest suitable test and repeat it. Otherwise, record why the gap is acceptable.
+
+Compare the final test tree with the last recorded hash, or the phase's starting hash if nothing was frozen, accounting for any added coverage or evidenced corrections. Run the full local suite, linters and the spec's additional checks.
+
+Don't run tests that need credentials or cloud services. Record any verification still owed.
+
+## 7. Record and commit
+
+Add to the phase's test plan file only what applies. Create the file if the phase skipped step 3.
+
+- assumed outcomes and their reasons;
+- corrected expectations, with the evidence;
+- tests deleted, or written after the code, and why;
+- accepted gaps, their consequences and the supporting evidence;
+- verification still owed;
+- net lines added, code and tests separately.
+
+Read the staged diff. Commit only as authorized, leaving the suite green.
