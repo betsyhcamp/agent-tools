@@ -12,7 +12,7 @@
 - Then compress: use the fewest words that stay clear. When the two pull apart, lean slightly toward concision.
 - No em dashes anywhere. American spelling.
 - Docstrings: outside tests, public functions and methods (including `__init__`, not properties or other dunders) get full Google style with at most three lines of prose, and public classes get one line preferred, two at most. Modules get one line preferred, two at most; test modules get none. Each test function gets one line preferred, two at most, naming the mistake it catches. Anything else gets the same cap, only when the name and signature don't say enough.
-- Comments: only what the code can't say, such as why, a constraint or a hazard. Never restate the code.
+- Comments: only what the code can't say, such as why, a constraint or a hazard; always where the obvious approach fails or a correct value looks wrong. Never restate the code.
 - To refer to something documented elsewhere, name it in a few words and add its link, path or number; never a bare number or label.
 - In code, comments and docstrings, name a check by what it checks. Never cite a numbered or lettered section, guard or option that isn't defined in the same file.
 - For documents such as READMEs, specs, handoffs and issue text, reread the draft as its reader before handing it over, and cut what isn't needed, keeping every fact, number and caveat they need.
