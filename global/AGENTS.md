@@ -11,7 +11,7 @@
 - Distill first: include only what the reader needs to understand or act. That includes why something was done and how the decision was reached, and an example when it makes a point clearer. Leave out what they already know, what the code or another document already says, and hedges.
 - Then compress: use the fewest words that stay clear. When the two pull apart, lean slightly toward concision.
 - No em dashes anywhere. American spelling.
-- Docstrings: one line for a test, two at most; one line or none for a module; for anything else, only when the name and signature don't say enough. Private docstrings: two lines at most; one line preferred. Public functions keep Google-style Args, Raises and Returns blocks.
+- Docstrings: outside tests, public functions and methods (including `__init__`, not properties or other dunders) get full Google style with at most three lines of prose, and public classes get one line preferred, two at most. Modules get one line preferred, two at most; test modules get none. Each test function gets one line preferred, two at most, naming the mistake it catches. Anything else gets the same cap, only when the name and signature don't say enough.
 - Comments: only what the code can't say, such as why, a constraint or a hazard. Never restate the code.
 - To refer to something documented elsewhere, name it in a few words and add its link, path or number; never a bare number or label.
 - In code, comments and docstrings, name a check by what it checks. Never cite a numbered or lettered section, guard or option that isn't defined in the same file.
