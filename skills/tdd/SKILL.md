@@ -1,7 +1,7 @@
 ---
 name: tdd
 description: Use when implementing a phase of a phased spec, whether the user types /tdd or asks to implement Phase N, or for a small feature or bug fix without a spec. Not for review fixes.
-argument-hint: "SPEC_PATH PHASE, or a small change"
+argument-hint: "SPEC_PATH PHASE, or describe a small change"
 ---
 
 # Test-first implementation of one spec phase
